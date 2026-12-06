@@ -1,9 +1,10 @@
 ---
 import Base from '../layouts/Base.astro';
 import { contact } from '../data/site';
-// Enquiries go to the Cherry Rider Hub: saved, emailed to the team, auto-reply sent,
-// North interest logged, and (with consent) added to the Everlytic lists.
-const action = 'https://riderhub.redcherryevents.co.za/api/public/s2s-enquiry';
+// Enquiries go through this site's own bot check (api/enquiry.ts, Vercel BotID) and then to the
+// Cherry Rider Hub: saved, emailed to the team, auto-reply sent, North interest logged, and
+// (with consent) added to the Everlytic lists. The Rider Hub refuses anything that skips the check.
+const action = '/api/enquiry/';
 ---
 <Base title="Contact" description="Get in touch with the Red Cherry Events team about JBFE Sea to Sea: phone, email, office hours and a message form.">
   <section class="section" style="padding-top: 120px">
@@ -44,6 +45,10 @@ const action = 'https://riderhub.redcherryevents.co.za/api/public/s2s-enquiry';
     </div>
   </section>
   <script>
+    import { initBotId } from 'botid/client/core';
+    // Invisible bot check: attaches proof of a real browser to the enquiry request.
+    initBotId({ protect: [{ path: '/api/enquiry*', method: 'POST' }] });
+
     const form = document.getElementById('message') as HTMLFormElement | null;
     const about = new URLSearchParams(location.search).get('about');
     const sel = document.getElementById('ride') as HTMLSelectElement | null;

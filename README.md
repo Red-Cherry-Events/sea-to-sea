@@ -13,11 +13,16 @@ Built on the Sea to Sea design system (Night theme, Frutiger LT Pro, Sun/Sky pal
 - Old WordPress addresses are redirected in `vercel.json`.
 
 ## Contact form
-`/contact-us/` posts to the Cherry Rider Hub (`https://riderhub.redcherryevents.co.za/api/public/s2s-enquiry`), the same way
-Tour de Addo does. Each enquiry is saved in the Rider Hub admin, emailed to team@redcherryevents.co.za and gets an auto-reply.
-Ticking the news box adds the rider to Everlytic ("Enquiry - Sea to Sea" and "Motorbikes"); picking North or Both also logs
-North interest. A new domain for this site must be added to the endpoint's allow-list in the Rider Hub (ask Lovable).
-If the endpoint is down, the form opens the visitor's email app instead. No Formspree.
+`/contact-us/` posts to this site's own function, `api/enquiry.ts`. It runs an invisible bot check (Vercel BotID, no
+CAPTCHA) and passes real enquiries on to the Cherry Rider Hub (`https://riderhub.redcherryevents.co.za/api/public/s2s-enquiry`)
+with the project's Vercel-signed identity token. The Rider Hub only accepts enquiries that carry that token, so spam bots
+cannot post to it directly. Each enquiry is saved in the Rider Hub admin, emailed to team@redcherryevents.co.za and gets
+an auto-reply. Ticking the news box adds the rider to Everlytic ("Enquiry - Sea to Sea" and "Motorbikes"); picking North
+or Both also logs North interest.
+- Blocked attempts show in Vercel: project → Firewall (filter BotID), and as "enquiry: blocked as bot" in Logs.
+- The token is tied to the Vercel project `sea-to-sea` (team Red Cherry Events). If the site moves to another Vercel
+  project, update `S2S_SITE_CALLER` in the Rider Hub (`src/lib/s2s-enquiry.ts`).
+- If the function or the Rider Hub is down, the form opens the visitor's email app instead. No Formspree.
 
 ## Getting changes live (no Terminal needed)
 Every commit to `main` deploys to seatosea.co.za automatically (Vercel, Red Cherry Events team). Any of these work:
