@@ -61,6 +61,7 @@ export async function POST(request: Request) {
     });
     const body = await upstream.json().catch(() => null);
     if (!upstream.ok) console.error('enquiry: Rider Hub answered', upstream.status);
+    console.log('enquiry: passed on, token accepted =', upstream.headers.get('x-s2s-site-verified') ?? 'unknown');
     return json(body ?? { ok: false }, body ? upstream.status : 502);
   } catch (error) {
     // No "error" text on purpose: the form then opens the visitor's email app as a fallback.
